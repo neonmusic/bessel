@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BESSEL · free eight-operator FM synth</title>
+<meta name="description" content="BESSEL is a free VST3 and LV2 FM synth: eight operators, 48 algorithms and a free matrix, MORPH between two sounds, .syx banks, microtuning, and operators that orbit like planets. For Sol DAW and other DAWs, Linux and Windows. Made by Neon.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<style>
+:root {
+  --window: #08090b;
+  --panel: #0f1114;
+  --raised: #16181c;
+  --outline: #262a31;
+  --text: #d9dbe0;
+  --dim: #7c818b;
+  --red: #ff3b45;
+  --red-light: #ff5a60;
+  --red-dark: #7e1c22;
+  --violet: #b07cff;
+  --cut: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--window);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", sans-serif;
+}
+a { color: var(--red-light); }
+code, pre { font-family: ui-monospace, "DejaVu Sans Mono", "Ubuntu Mono", monospace; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Gli angoli tagliati di Sol DAW */
+.chamfer {
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                     calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+/* --- Barra in alto --- */
+nav { position: sticky; top: 0; z-index: 10; background: rgba(8, 9, 11, 0.92); border-bottom: 1px solid var(--outline); backdrop-filter: blur(6px); }
+nav .wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: 0.06em; }
+.brand svg { width: 34px; height: 17px; }
+.brand b { color: var(--red); font-weight: 300; }
+nav .links { margin-left: auto; display: flex; gap: 22px; }
+nav .links a { color: var(--dim); text-decoration: none; font-size: 15px; }
+nav .links a:hover { color: var(--text); }
+
+/* --- Il sole che sorge --- */
+.hero { padding: 72px 0 56px; text-align: center; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; left: 50%; top: 40px; width: 640px; height: 320px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(176, 124, 255, 0.18), rgba(255, 59, 69, 0.08) 45%, transparent 70%);
+  pointer-events: none;
+}
+.sun { width: 260px; max-width: 70%; height: auto; display: block; margin: 0 auto 28px; overflow: visible; }
+.sun rect { transform-box: fill-box; transform-origin: 50% 100%; animation: dance 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.37s); }
+.sun .glow { filter: blur(10px); opacity: 0.55; }
+@keyframes dance { from { transform: scaleY(0.82); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .sun rect { animation: none; } }
+h1 { margin: 0; font-size: clamp(44px, 9vw, 84px); line-height: 1; letter-spacing: 0.08em; font-weight: 800; }
+h1 b { color: var(--red); font-weight: 300; }
+.tagline { margin: 18px auto 0; max-width: 620px; font-size: 20px; color: var(--text); }
+.tagline em { color: var(--violet); font-style: normal; }
+.actions { margin-top: 34px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.button {
+  display: inline-block; padding: 14px 26px; font-weight: 700; text-decoration: none; font-size: 17px;
+  --cut: 10px;
+}
+.button.primary { background: var(--red); color: #0c0d10; }
+.button.primary:hover { background: var(--red-light); }
+.button.secondary { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--red-dark); }
+.button.secondary:hover { background: #1f2228; }
+.small { color: var(--dim); font-size: 14px; margin-top: 14px; }
+
+/* --- Il programma --- */
+.screen { margin: 10px auto 0; max-width: 960px; background: var(--panel); border: 1px solid var(--outline); --cut: 18px; }
+.screen img { display: block; width: 100%; height: auto; }
+.screen .empty { aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--dim); font-size: 15px; }
+
+/* --- Sezioni --- */
+section { padding: 72px 0; border-top: 1px solid var(--outline); }
+h2 { font-size: 32px; margin: 0 0 8px; letter-spacing: 0.02em; }
+h2 + p.lead { margin: 0 0 36px; color: var(--dim); font-size: 18px; max-width: 700px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--panel); padding: 22px 22px 20px; position: relative; }
+.card::after { content: ""; position: absolute; left: var(--cut); right: var(--cut); top: 0; height: 2px; background: var(--red); }
+.card.violet::after { background: var(--violet); }
+.card h3 { margin: 4px 0 8px; font-size: 18px; }
+.card p { margin: 0; color: var(--dim); font-size: 15px; }
+
+/* --- Scarica --- */
+.download { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+.download > * { min-width: 0; }
+.box { background: var(--panel); padding: 26px; }
+.box h3 { margin-top: 0; }
+.box + .box { margin-top: 20px; }
+pre { background: var(--window); border: 1px solid var(--outline); padding: 14px 16px; overflow-x: auto; font-size: 14px; color: var(--text); }
+ul.plain { padding-left: 20px; color: var(--dim); overflow-wrap: anywhere; }
+ul.plain li { margin: 6px 0; }
+ul.plain strong { color: var(--text); font-weight: 600; }
+
+/* --- Neon, chi fa Sol DAW --- */
+.neon { display: block; overflow: visible; }
+.support { text-align: center; }
+.support .neon { width: 170px; height: auto; margin: 0 auto; }
+.support h2 { font-size: 40px; margin-top: 22px; }
+.support p { max-width: 640px; margin: 14px auto; font-size: 18px; }
+.support .quiet { color: var(--dim); font-size: 15px; }
+footer .maker { display: flex; align-items: center; gap: 10px; }
+footer .neon { width: 64px; height: auto; }
+.coffee { font-size: 26px; vertical-align: -3px; margin-right: 8px; }
+
+footer { border-top: 1px solid var(--outline); padding: 34px 0 50px; color: var(--dim); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+
+@media (max-width: 760px) {
+  nav .links a.hide-small { display: none; }
+  .download { grid-template-columns: 1fr; }
+  section { padding: 54px 0; }
+}
+
+/* --- BESSEL: il blu elettrico è quello che si sente in uscita --- */
+:root { --blue: #5a9cff; }
+h1.bessel { letter-spacing: 0.32em; font-weight: 300; padding-left: 0.32em;
+  background: linear-gradient(90deg, #ff8a8f, #e07cff 55%, #5a9cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand.bessel span { letter-spacing: 0.3em; font-weight: 400; color: #ff8a8f; }
+.tagline em.blue { color: var(--blue); }
+.pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.page { background: var(--panel); position: relative; }
+.page::after { content: ""; position: absolute; left: var(--cut); right: var(--cut); top: 0; height: 2px; background: var(--red); }
+.page.violet::after { background: var(--violet); }
+.page.blue::after { background: var(--blue); }
+.page img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--outline); }
+.page .text { padding: 18px 22px 20px; }
+.page h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: 0.06em; }
+.page h3 small { color: var(--dim); font-weight: 400; font-size: 15px; margin-left: 6px; letter-spacing: 0; }
+.page p { margin: 0; color: var(--dim); font-size: 15px; }
+.card.blue::after { background: var(--blue); }
+.wide { margin-top: 18px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+@media (max-width: 760px) { .pages { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Il logo di Neon (chi fa Sol DAW): le lettere come tubi al neon, dal rosso al viola come il sole di Sol DAW -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="neon-colour" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="146" y2="0">
+      <stop offset="0" stop-color="#ff5a60"/><stop offset="1" stop-color="#b07cff"/>
+    </linearGradient>
+    <filter id="neon-glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="neon-logo" viewBox="0 0 146 56">
+      <g fill="none" stroke="url(#neon-colour)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)">
+        <path d="M6 40V12l22 28V12"/>
+        <path d="M62 12H42v28h20M42 26h15"/>
+        <circle cx="90" cy="26" r="14"/>
+        <path d="M118 40V12l22 28V12"/>
+      </g>
+      <path d="M6 50h134" stroke="url(#neon-colour)" stroke-width="1.4" opacity="0.55"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand bessel" href="#top" aria-label="BESSEL">
+      <svg viewBox="0 0 130 65" aria-hidden="true"><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff"/></svg>
+      <span>BESSEL</span>
+    </a>
+    <div class="links">
+      <a class="hide-small" href="#pages">Pages</a>
+      <a href="#download">Download</a>
+      <a href="#support">Support</a>
+      <a class="hide-small" data-link="soldaw" href="#">Sol DAW</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <svg class="sun" viewBox="0 0 130 65" role="img" aria-label="The BESSEL logo: the Sol sunrise made of equalizer bars">
+      <g class="glow"><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60" style="--i:0"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d" style="--i:1"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a" style="--i:2"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288" style="--i:3"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595" style="--i:4"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2" style="--i:5"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0" style="--i:6"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd" style="--i:7"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca" style="--i:8"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7" style="--i:9"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4" style="--i:10"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2" style="--i:11"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff" style="--i:12"/></g>
+      <g><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60" style="--i:0"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d" style="--i:1"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a" style="--i:2"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288" style="--i:3"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595" style="--i:4"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2" style="--i:5"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0" style="--i:6"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd" style="--i:7"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca" style="--i:8"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7" style="--i:9"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4" style="--i:10"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2" style="--i:11"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff" style="--i:12"/></g>
+    </svg>
+    <h1 class="bessel">BESSEL</h1>
+    <p class="tagline">An <em>eight-operator FM synth</em> with a pinch of madness. Classic when you want it, simple when you need it, and <em class="blue">planets</em> when you dare.</p>
+    <div class="actions">
+      <a class="button primary chamfer" href="#download">Download free</a>
+      <a class="button secondary chamfer" href="#pages">See the pages</a>
+    </div>
+    <p class="small">Free forever · Open source (GNU AGPL v3) · VST3 and LV2 plugin · Linux and Windows (beta) · Made for Sol DAW, works in other DAWs</p>
+  </div>
+  <div class="wrap">
+    <div class="screen chamfer">
+      <img src="images/bessel-simple.jpg" alt="BESSEL on the SIMPLE page, morphing between two sounds" width="1360" height="860">
+    </div>
+  </div>
+</header>
+
+<section id="pages">
+  <div class="wrap">
+    <h2>Six pages, one sound</h2>
+    <p class="lead">The name comes from the Bessel functions, the mathematics that decide which harmonics FM creates. BESSEL lets you see them, and then lets you play with them.</p>
+    <div class="pages">
+      <div class="page chamfer violet"><img src="images/page-simple.jpg" alt="The SIMPLE page" loading="lazy" width="870" height="550"><div class="text"><h3>SIMPLE <small>the fast way</small></h3><p>A few big FM knobs, the algorithm drawn live, the sidebands you are making, and MORPH: two sounds, and everything travels between them by a knob, the wheel, velocity, an LFO or time.</p></div></div>
+      <div class="page chamfer blue"><img src="images/page-classic.jpg" alt="The CLASSIC page" loading="lazy" width="870" height="550"><div class="text"><h3>CLASSIC <small>every operator</small></h3><p>Eight operators with six waveforms, ratio or fixed, 4-rate / 4-level envelopes, velocity and keyboard scaling. The 32 classic algorithms, 16 new ones for eight operators, and a free 8 × 8 matrix.</p></div></div>
+      <div class="page chamfer "><img src="images/page-fx.jpg" alt="The FX page" loading="lazy" width="870" height="550"><div class="text"><h3>FX <small>the 80s, on purpose</small></h3><p>ERA, a 12-bit DAC with grit, cartridge rot and key click. A filter on every voice, a chorus, a synced delay and a space reverb from room to cosmos.</p></div></div>
+      <div class="page chamfer violet"><img src="images/page-lab.jpg" alt="The LAB page" loading="lazy" width="870" height="550"><div class="text"><h3>LAB <small>the strange corner</small></h3><p>Just, Pythagorean, gamelan pelog and slendro, 19 notes, quarter tones, the harmonic series. Partials that stretch, shift and fold. A 16-step sequencer on modulation, ratio, pitch or gate.</p></div></div>
+      <div class="page chamfer blue"><img src="images/page-gravity.jpg" alt="The GRAVITY page" loading="lazy" width="870" height="550"><div class="text"><h3>GRAVITY <small>a solar system</small></h3><p>The operators become planets orbiting their carriers: the closer they fly, the more they modulate. Orbits follow the song, planets collide, and the AUDIO PLANET puts another track's audio into FM.</p></div></div>
+      <div class="page chamfer "><img src="images/page-library.jpg" alt="The LIBRARY page" loading="lazy" width="870" height="550"><div class="text"><h3>LIBRARY <small>100 sounds and your banks</small></h3><p>Ten styles of factory sounds, your own sounds, .syx banks for six-operator FM synths in and out, GENERATE a new sound in a style and MUTATE the one you are playing.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Why it is different</h2>
+    <p class="lead">FM has a reputation for being hard. BESSEL keeps all its depth and adds a few doors that open straight onto the sound.</p>
+    <div class="grid three">
+      <div class="card chamfer"><h3>8 operators, 48 algorithms</h3><p>The 32 classic routings, 16 new ones only eight operators can make, and a matrix where any operator modulates any other.</p></div>
+      <div class="card chamfer violet"><h3>MORPH</h3><p>Two sounds, A and B. Ratios, levels, envelopes and even the routing travel between them while you play.</p></div>
+      <div class="card chamfer blue"><h3>See the harmonics</h3><p>The sidebands drawn live, and ZERO SNAP to land exactly where a harmonic disappears.</p></div>
+      <div class="card chamfer"><h3>.syx banks</h3><p>Import and export 32-voice banks for six-operator FM synths. Drop a .syx file on the window and it is in your library.</p></div>
+      <div class="card chamfer violet"><h3>GENERATE and MUTATE</h3><p>A new sound in a style with one click, or a little, more or wild variation of the one you are playing.</p></div>
+      <div class="card chamfer blue"><h3>Safe Output</h3><p>A limiter on the way out, so a wild FM patch can't blow your ears or your speakers. The window scales to your screen.</p></div>
+    </div>
+    <div class="screen chamfer wide">
+      <img src="images/bessel-gravity.jpg" alt="The GRAVITY page: operators orbiting their carriers like planets" loading="lazy" width="1360" height="860">
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="lead">For Linux and Windows. Free, no account, no trial, nothing to unlock.</p>
+    <div class="download">
+      <div>
+        <div class="box chamfer">
+          <h3>Linux (.deb)</h3>
+          <p>For Ubuntu 24.04, Linux Mint 22 and newer, 64-bit. VST3 and LV2.</p>
+          <p><a class="button primary chamfer" data-link="deb" href="#">Download BESSEL</a></p>
+          <p>Then install it from the terminal, in the folder where you saved it:</p>
+          <pre>sudo apt install ./bessel_0.1.0_amd64.deb</pre>
+          <p class="small">Or open the file with a double-click: your software manager installs it.</p>
+        </div>
+        <div class="box chamfer">
+          <h3>Windows (beta)</h3>
+          <p>For Windows 10 and 11, 64-bit. VST3.</p>
+          <p><a class="button primary chamfer" data-link="windows" href="#">Download BESSEL for Windows</a></p>
+          <p>Open the file you saved and follow the installer.</p>
+          <p class="small">The installer is <em>not digitally signed</em>, so the first time Windows shows a blue warning (SmartScreen): choose <em>More info → Run anyway</em>.</p>
+        </div>
+      </div>
+      <div>
+        <ul class="plain">
+          <li><strong>In Sol DAW</strong>: Settings → Plugins → Scan, then on a MIDI track choose Instrument → Plugin → BESSEL.</li>
+          <li><strong>In other DAWs</strong>: let the DAW rescan its plugins and put BESSEL on an instrument track.</li>
+          <li><strong>Your sounds</strong>: <code>~/.config/BESSEL</code> on Linux, <code>%APPDATA%\BESSEL</code> on Windows. Drop .syx banks on the window to import them.</li>
+          <li><strong>Where it goes</strong>: <code>/usr/lib/vst3</code> and <code>/usr/lib/lv2</code> on Linux, <code>C:\Program Files\Common Files\VST3</code> on Windows.</li>
+          <li><strong>macOS</strong>: not yet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="support" class="support">
+  <div class="wrap">
+    <svg class="neon" viewBox="0 0 146 56" role="img" aria-label="Neon"><use href="#neon-logo"/></svg>
+    <h2>Support Neon</h2>
+    <p>BESSEL is free and always will be: no ads, no account, no paid version.</p>
+    <p>It is made by <strong>Neon</strong>, the small independent team behind <a data-link="soldaw" href="#">Sol DAW</a>. If BESSEL ends up in your songs, you can support its development.</p>
+    <div class="actions">
+      <a class="button primary chamfer" data-link="kofi" href="#"><span class="coffee" aria-hidden="true">☕</span>Support us on Ko-fi</a>
+    </div>
+    <p class="quiet">Can't donate? Make a song with BESSEL and tell someone about it. That helps too.</p>
+  </div>
+</section>
+
+<section id="source">
+  <div class="wrap">
+    <h2>The code is yours</h2>
+    <p class="lead">BESSEL is free software under the GNU AGPL v3: read it, change it, share it.</p>
+    <div class="grid">
+      <div class="card chamfer"><h3>Found a bug?</h3><p>Tell us on GitHub. Or fix it yourself, even with an AI assistant at your side, and send the fix back so everyone gets it.</p></div>
+      <div class="card chamfer"><h3>Build it yourself</h3><p>C++ and JUCE, built with CMake. The instructions are in the repository.</p></div>
+      <div class="card chamfer"><h3>Get the source</h3><p><a data-link="github" href="#">BESSEL on GitHub</a></p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="maker"><svg class="neon" viewBox="0 0 146 56" role="img" aria-label="Neon"><use href="#neon-logo"/></svg>© 2026 Neon · BESSEL is free software (GNU AGPL v3)</span>
+    <span>Built with JUCE · VST is a trademark of Steinberg Media Technologies GmbH</span>
+  </div>
+</footer>
+
+<script>
+  // I collegamenti, tutti qui: a ogni nuova versione si cambiano i due file da scaricare (deb e windows)
+  const links = {
+    github: "https://github.com/neonmusic/bessel",
+    soldaw: "https://neonmusic.github.io/sol-daw/",
+    kofi: "https://ko-fi.com/neonmusic65785",
+    deb: "https://github.com/neonmusic/bessel/releases/download/v0.1.0/bessel_0.1.0_amd64.deb",
+    windows: "https://github.com/neonmusic/bessel/releases/download/v0.1.0/bessel-0.1.0-windows-beta-setup.exe"
+  };
+
+  for (const a of document.querySelectorAll("[data-link]"))
+  {
+    if (links[a.dataset.link])
+      a.href = links[a.dataset.link];
+    else
+    {
+      a.removeAttribute("href");
+      a.style.opacity = "0.55";
+      a.style.cursor = "default";
+      a.append(" (coming soon)");
+    }
+  }
+</script>
+<!-- Le visite: le conta GoatCounter (niente cookie), le vede solo Neon su soldawneon.goatcounter.com -->
+<script data-goatcounter="https://soldawneon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
